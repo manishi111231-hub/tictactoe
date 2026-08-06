@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Arcade</title>
+    <style>
+        body {
+            background-color: #0d1117; 
+            color: #58a6ff;            
+            font-family: Arial, sans-serif;
+            text-align: center;         
+            margin-top: 40px;
+        }
+
+        h1 {
+            color: #00f0ff;            
+            font-size: 40px;
+            text-shadow: 0 0 10px #00f0ff; 
+        }
+
+        #status {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .board {
+            position: relative;        
+            width: 320px;               
+            display: flex;
+            flex-wrap: wrap;            
+            gap: 10px;                  
+            margin: 30px auto;          
+            justify-content: center;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #161b22;              
+            border: 2px solid #ff0055;              
+            border-radius: 12px;                    
+            font-size: 50px;                        
+            font-weight: bold;
+            color: #00f0ff;                         
+            display: flex;
+            align-items: center;                    
+            justify-content: center;
+            cursor: pointer;                         
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.3); 
+        }
+
+        .cell:hover {
+            background-color: #21262d;
+            border-color: #00f0ff;                  
+            box-shadow: 0 0 15px #00f0ff;            
+        }
+
+        .winning-line {
+            position: absolute;
+            background-color: #00f0ff;
+            border-radius: 4px;
+            box-shadow: 0 0 15px #00f0ff, 0 0 30px #00f0ff, 0 0 45px #00f0ff;
+            display: none;             
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .line-row-0 { top: 47px; left: 10px; width: 300px; height: 6px; display: block; }
+        .line-row-1 { top: 157px; left: 10px; width: 300px; height: 6px; display: block; }
+        .line-row-2 { top: 267px; left: 10px; width: 300px; height: 6px; display: block; }
+
+        .line-col-0 { top: 10px; left: 47px; width: 6px; height: 300px; display: block; }
+        .line-col-1 { top: 10px; left: 157px; width: 6px; height: 300px; display: block; }
+        .line-col-2 { top: 10px; left: 267px; width: 6px; height: 300px; display: block; }
+
+        .line-diag-0 { top: 157px; left: -40px; width: 400px; height: 6px; transform: rotate(45deg); display: block; }
+        .line-diag-1 { top: 157px; left: -40px; width: 400px; height: 6px; transform: rotate(-45deg); display: block; }
+    </style>
+</head>
+<body>
+
+    <h1>🎮 TIC TAC TOE</h1>
+    <p id="status">Player X's Turn</p>
+
+    <div class="board" id="board">
+        <div id="winning-line" class="winning-line"></div>
+
+        <div class="cell" onclick="makeMove(0)"></div>
+        <div class="cell" onclick="makeMove(1)"></div>
+        <div class="cell" onclick="makeMove(2)"></div>
+        <div class="cell" onclick="makeMove(3)"></div>
+        <div class="cell" onclick="makeMove(4)"></div>
+        <div class="cell" onclick="makeMove(5)"></div>
+        <div class="cell" onclick="makeMove(6)"></div>
+        <div class="cell" onclick="makeMove(7)"></div>
+        <div class="cell" onclick="makeMove(8)"></div>
+    </div>
+
+    <script>
+        let currentPlayer = "X";
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        const lineClasses = [
+            'line-row-0', 'line-row-1', 'line-row-2',
+            'line-col-0', 'line-col-1', 'line-col-2',
+            'line-diag-0', 'line-diag-1'
+        ];
+
+        function makeMove(index) {
+            if (gameState[index] !== "" || !gameActive) {
+                return;
+            }
+
+            gameState[index] = currentPlayer;
+            document.getElementsByClassName("cell")[index].innerText = currentPlayer;
+
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            let winningIndex = -1;
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                let condition = winningConditions[i];
+                let a = gameState[condition[0]];
+                let b = gameState[condition[1]];
+                let c = gameState[condition[2]];
+
+                if (a === "" || b === "" || c === "") {
+                    continue;
+                }
+                if (a === b && b === c) {
+                    roundWon = true;
+                    winningIndex = i;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                document.getElementById("status").innerText = `🎉 Player ${currentPlayer} Wins!`;
+                
+                const lineElement = document.getElementById("winning-line");
+                lineElement.classList.add(lineClasses[winningIndex]);
+
+                gameActive = false;
+                return;
+            }
+
+            let roundDraw = !gameState.includes("");
+            if (roundDraw) {
+                document.getElementById("status").innerText = `🤝 Game Draw!`;
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            document.getElementById("status").innerText = `Player ${currentPlayer}'s Turn`;
+        }
+    </script>
+
+</body>
+</html>
