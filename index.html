@@ -3,91 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tic-Tac-Toe Arcade</title>
+    <title>Tic Tac Toe</title>
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
         body {
-            background-color: #0d1117; 
-            color: #58a6ff;            
-            font-family: Arial, sans-serif;
-            text-align: center;         
-            margin-top: 40px;
-        }
-
-        h1 {
-            color: #00f0ff;            
-            font-size: 40px;
-            text-shadow: 0 0 10px #00f0ff; 
-        }
-
-        #status {
-            font-size: 22px;
-            font-weight: bold;
+            background-color: #0d1117;
             color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        h1 {
+            color: #00f2fe;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-shadow: 0 0 10px #00f2fe;
+        }
+        #status {
+            font-size: 18px;
             margin-bottom: 20px;
-        }
-
-        .board {
-            position: relative;        
-            width: 320px;               
-            display: flex;
-            flex-wrap: wrap;            
-            gap: 10px;                  
-            margin: 30px auto;          
-            justify-content: center;
-        }
-
-        .cell {
-            width: 100px;
-            height: 100px;
-            background-color: #161b22;              
-            border: 2px solid #ff0055;              
-            border-radius: 12px;                    
-            font-size: 50px;                        
             font-weight: bold;
-            color: #00f0ff;                         
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 330px;
+            aspect-ratio: 1;
+        }
+        .cell {
+            background: #161b22;
+            border: 2px solid #ff0055;
+            border-radius: 12px;
             display: flex;
-            align-items: center;                    
+            align-items: center;
             justify-content: center;
-            cursor: pointer;                         
-            box-shadow: 0 0 10px rgba(255, 0, 85, 0.3); 
+            font-size: 36px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 8px #ff0055;
+            user-select: none;
         }
-
-        .cell:hover {
-            background-color: #21262d;
-            border-color: #00f0ff;                  
-            box-shadow: 0 0 15px #00f0ff;            
+        .cell.x {
+            color: #00f2fe;
+            text-shadow: 0 0 10px #00f2fe;
         }
-
-        .winning-line {
-            position: absolute;
-            background-color: #00f0ff;
-            border-radius: 4px;
-            box-shadow: 0 0 15px #00f0ff, 0 0 30px #00f0ff, 0 0 45px #00f0ff;
-            display: none;             
-            z-index: 10;
-            transition: all 0.3s ease;
+        .cell.o {
+            color: #ff0055;
+            text-shadow: 0 0 10px #ff0055;
         }
-
-        .line-row-0 { top: 47px; left: 10px; width: 300px; height: 6px; display: block; }
-        .line-row-1 { top: 157px; left: 10px; width: 300px; height: 6px; display: block; }
-        .line-row-2 { top: 267px; left: 10px; width: 300px; height: 6px; display: block; }
-
-        .line-col-0 { top: 10px; left: 47px; width: 6px; height: 300px; display: block; }
-        .line-col-1 { top: 10px; left: 157px; width: 6px; height: 300px; display: block; }
-        .line-col-2 { top: 10px; left: 267px; width: 6px; height: 300px; display: block; }
-
-        .line-diag-0 { top: 157px; left: -40px; width: 400px; height: 6px; transform: rotate(45deg); display: block; }
-        .line-diag-1 { top: 157px; left: -40px; width: 400px; height: 6px; transform: rotate(-45deg); display: block; }
+        button {
+            margin-top: 25px;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #00f2fe;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 10px #00f2fe;
+        }
     </style>
 </head>
 <body>
 
     <h1>🎮 TIC TAC TOE</h1>
-    <p id="status">Player X's Turn</p>
+    <div id="status">Player X's Turn</div>
 
     <div class="board" id="board">
-        <div id="winning-line" class="winning-line"></div>
-
         <div class="cell" onclick="makeMove(0)"></div>
         <div class="cell" onclick="makeMove(1)"></div>
         <div class="cell" onclick="makeMove(2)"></div>
@@ -99,9 +92,11 @@
         <div class="cell" onclick="makeMove(8)"></div>
     </div>
 
+    <button onclick="resetGame()">Reset Game</button>
+
     <script>
+        let board = ["", "", "", "", "", "", "", "", ""];
         let currentPlayer = "X";
-        let gameState = ["", "", "", "", "", "", "", "", ""];
         let gameActive = true;
 
         const winningConditions = [
@@ -110,64 +105,54 @@
             [0, 4, 8], [2, 4, 6]
         ];
 
-        const lineClasses = [
-            'line-row-0', 'line-row-1', 'line-row-2',
-            'line-col-0', 'line-col-1', 'line-col-2',
-            'line-diag-0', 'line-diag-1'
-        ];
-
         function makeMove(index) {
-            if (gameState[index] !== "" || !gameActive) {
-                return;
-            }
+            if (board[index] !== "" || !gameActive) return;
 
-            gameState[index] = currentPlayer;
-            document.getElementsByClassName("cell")[index].innerText = currentPlayer;
+            board[index] = currentPlayer;
+            const cells = document.querySelectorAll('.cell');
+            cells[index].innerText = currentPlayer;
+            cells[index].classList.add(currentPlayer.toLowerCase());
 
             checkResult();
         }
 
         function checkResult() {
             let roundWon = false;
-            let winningIndex = -1;
-
             for (let i = 0; i < winningConditions.length; i++) {
-                let condition = winningConditions[i];
-                let a = gameState[condition[0]];
-                let b = gameState[condition[1]];
-                let c = gameState[condition[2]];
-
-                if (a === "" || b === "" || c === "") {
-                    continue;
-                }
-                if (a === b && b === c) {
+                const [a, b, c] = winningConditions[i];
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
                     roundWon = true;
-                    winningIndex = i;
                     break;
                 }
             }
 
             if (roundWon) {
-                document.getElementById("status").innerText = `🎉 Player ${currentPlayer} Wins!`;
-                
-                const lineElement = document.getElementById("winning-line");
-                lineElement.classList.add(lineClasses[winningIndex]);
-
+                document.getElementById('status').innerText = `🎉 Player ${currentPlayer} Wins!`;
                 gameActive = false;
                 return;
             }
 
-            let roundDraw = !gameState.includes("");
-            if (roundDraw) {
-                document.getElementById("status").innerText = `🤝 Game Draw!`;
+            if (!board.includes("")) {
+                document.getElementById('status').innerText = "🤝 It's a Draw!";
                 gameActive = false;
                 return;
             }
 
             currentPlayer = currentPlayer === "X" ? "O" : "X";
-            document.getElementById("status").innerText = `Player ${currentPlayer}'s Turn`;
+            document.getElementById('status').innerText = `Player ${currentPlayer}'s Turn`;
+        }
+
+        function resetGame() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            gameActive = true;
+            document.getElementById('status').innerText = "Player X's Turn";
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove('x', 'o');
+            });
         }
     </script>
-
 </body>
 </html>
